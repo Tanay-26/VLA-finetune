@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    env:
+      WANDB_MODE: offline
+      MPLBACKEND: Agg
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests scripts
+      - name: Test
+        run: pytest tests -q
+      - name: Smoke-run every stage
+        run: |
+          vla train -c configs/fast.yaml --device cpu --no-wandb -q
+          vla eval  -c configs/fast.yaml --device cpu --no-wandb -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runs-py${{ matrix.python-version }}
+          path: runs/fast/evaluation.json
+          if-no-files-found: ignore

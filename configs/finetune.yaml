@@ -1,0 +1,55 @@
+# Stage 2: adapt the pre-trained base VLA to an unseen task distribution.
+#
+# `vla ablate -c configs/finetune.yaml` runs every adaptation method in
+# vla/ablations.py over the requested seeds and writes ablations.json.
+name: finetune
+out_dir: runs
+
+data:
+  root: data/finetune
+  n_train_episodes: 120      # fine-tuning data is deliberately scarce
+  n_val_episodes: 24
+  n_test_episodes: 40
+  object_colors: [blue, yellow]
+  target_colors: [black]
+  image_size: 64
+  augment: true
+  seed: 100                  # different seeds -> different task instances
+
+model:
+  image_size: 64
+  patch_size: 8
+  vision_hidden: 192
+  vision_layers: 4
+  lm_hidden: 256
+  lm_layers: 4
+
+lora:
+  regime: lora
+  rank: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules: [c_attn]
+  train_projector: true
+
+train:
+  init_from: runs/base       # a run dir, a checkpoints dir or a .pt file
+  epochs: 10
+  batch_size: 64
+  lr: 0.0005
+  eval_every: 150
+  checkpoint_every: 150
+  keep_checkpoints: 6
+  seed: 0
+
+eval:
+  n_rollouts: 40
+  rollout_seed_offset: 10000
+  max_rollout_steps: 60
+  all_checkpoints: true
+
+wandb:
+  enabled: true
+  mode: offline
+  project: vla-finetune-libero
+  group: finetune

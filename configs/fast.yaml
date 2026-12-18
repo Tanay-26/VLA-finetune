@@ -1,0 +1,50 @@
+# Smoke config used by `make fast` and by CI: a few episodes, a tiny model and
+# a handful of steps. It exercises every stage end to end in well under a
+# minute, and proves nothing about quality.
+name: fast
+out_dir: runs
+
+data:
+  root: data/fast
+  n_train_episodes: 12
+  n_val_episodes: 4
+  n_test_episodes: 4
+  object_colors: [blue]
+  target_colors: [black]
+  image_size: 32
+  max_text_tokens: 8
+  augment: false
+  seed: 0
+
+model:
+  image_size: 32
+  patch_size: 8
+  vision_hidden: 96
+  vision_layers: 2
+  vision_heads: 3
+  lm_hidden: 128
+  lm_layers: 2
+  lm_heads: 4
+  max_position_embeddings: 64
+
+lora:
+  regime: lora
+  rank: 4
+  alpha: 8
+
+train:
+  max_steps: 20
+  batch_size: 16
+  lr: 0.001
+  eval_every: 10
+  checkpoint_every: 10
+  log_every: 50
+  seed: 0
+
+eval:
+  n_rollouts: 4
+  max_rollout_steps: 35
+
+wandb:
+  enabled: false
+  mode: offline

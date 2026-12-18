@@ -1,0 +1,50 @@
+# Stage 1: pre-train the base VLA.
+#
+# The base model sees RED and GREEN blocks on the WHITE pad only. Fine-tuning
+# (configs/finetune.yaml) then adapts it to BLUE and YELLOW blocks on the BLACK
+# pad - objects and instructions it has never seen - which is what makes the
+# LoRA-versus-full comparison meaningful rather than a second pass over the
+# same distribution.
+name: base
+out_dir: runs
+
+data:
+  root: data/pretrain
+  n_train_episodes: 320
+  n_val_episodes: 40
+  n_test_episodes: 40
+  object_colors: [red, green]
+  target_colors: [white]
+  image_size: 64
+  augment: true
+  seed: 0
+
+model:
+  image_size: 64
+  patch_size: 8
+  vision_hidden: 192
+  vision_layers: 4
+  lm_hidden: 256
+  lm_layers: 4
+
+lora:
+  regime: full          # the base model is trained normally, end to end
+
+train:
+  epochs: 18
+  batch_size: 64
+  lr: 0.0005
+  eval_every: 300
+  checkpoint_every: 600
+  log_every: 150
+  seed: 0
+
+eval:
+  n_rollouts: 24
+  max_rollout_steps: 60
+
+wandb:
+  enabled: true
+  mode: offline
+  project: vla-finetune-libero
+  group: pretrain

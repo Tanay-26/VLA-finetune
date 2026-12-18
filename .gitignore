@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated datasets, checkpoints and experiment output
+/data/
+/runs/
+/wandb/
+*.hdf5
+*.pt
+*.ckpt
+
+# Secrets / environment
+.env
+.netrc
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,11 @@
+torch>=2.2
+transformers>=4.40
+peft>=0.10
+accelerate>=0.29
+wandb>=0.16
+h5py>=3.10
+numpy>=1.24
+pillow>=10.0
+matplotlib>=3.7
+pyyaml>=6.0
+tqdm>=4.66
